@@ -1,0 +1,19 @@
+// =============================================================================
+// Modular Package: packages/arx-ui/ui.hisn — Reusable ARX UI Components
+// Separate from core compiler; import only when building ARX UI apps!
+// =============================================================================
+
+fn ui_card(title: string, body: string) -> string {
+    return <box style="padding:16px;border-radius:10px;background:#1e293b;border:1px solid #334155">
+        <text style="font-size:14px;color:#94a3b8;margin:0">{title}</text>
+        <text style="font-size:22px;font-weight:bold;color:#38bdf8;margin:6px 0 0 0">{body}</text>
+    </box>
+}
+
+fn ui_badge(label: string) -> string {
+    return <box style="display:inline-block;padding:4px 10px;border-radius:999px;background:#0ea5e9;color:#0f172a;font-size:12px;font-weight:bold">{label}</box>
+}
+
+fn ui_button(label: string) -> string {
+    return <button style="margin-top:16px;padding:10px 20px;background:#f59e0b;color:#0f172a;font-weight:bold;border:none;border-radius:8px;cursor:pointer">{label}</button>
+}

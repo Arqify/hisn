@@ -1,0 +1,32 @@
+// Native HTTP Server Example
+// Build & Run:
+//   hisnc build examples/http_server.arx -o server
+//   ./server
+
+import "std/net.hisn"
+import "std/str.hisn"
+
+const PORT = 8080
+const srv = tcp_listen(PORT)
+when srv < 0 {
+    std("Error: failed to bind port", PORT)
+    return 1
+}
+defer syscall(3, srv)
+
+std("Hisn HTTP Server listening on http://localhost:8080")
+@state hits = 0
+
+while true {
+    const cli = tcp_accept(srv)
+    when cli >= 0 {
+        const req = tcp_recv(cli)
+        hits += 1
+        const count_s = i64_to_str(hits)
+        const html = "<html><body style=\"font-family:sans-serif;padding:40px;background:#0f172a;color:#f8fafc\"><h1>Hisn Native HTTP Server</h1><p>Live Request Count: <b>" + count_s + "</b></p></body></html>"
+        http_html(cli, html)
+        syscall(3, cli)
+    }
+}
+
+return 0

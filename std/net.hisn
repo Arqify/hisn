@@ -1,0 +1,85 @@
+// =============================================================================
+// Hisn Standard Library: std/net.hisn — Zero-Dependency Native Linux TCP/HTTP
+// =============================================================================
+
+fn tcp_listen(port: i64) -> i64 {
+    // AF_INET=2, SOCK_STREAM=1, proto=0
+    const fd = syscall(41, 2, 1, 0)
+    when fd < 0 { return -1 }
+
+    // SO_REUSEADDR (SOL_SOCKET=1, SO_REUSEADDR=2)
+    const opt = syscall(9, 0, 64, 3, 34, -1, 0)
+    defer syscall(11, opt, 64)
+    poke64(opt, 1)
+    syscall(54, fd, 1, 2, opt, 4)
+
+    // struct sockaddr_in (16 bytes): family=2, port(BE), addr=0.0.0.0
+    const addr = syscall(9, 0, 64, 3, 34, -1, 0)
+    defer syscall(11, addr, 64)
+    poke8(addr + 0, 2)
+    poke8(addr + 1, 0)
+    poke8(addr + 2, (port >> 8) & 255)
+    poke8(addr + 3, port & 255)
+
+    when syscall(49, fd, addr, 16) < 0 {
+        syscall(3, fd)
+        return -2
+    }
+    when syscall(50, fd, 16) < 0 {
+        syscall(3, fd)
+        return -3
+    }
+    return fd
+}
+
+fn tcp_accept(srv_fd: i64) -> i64 {
+    return syscall(43, srv_fd, 0, 0)
+}
+
+fn tcp_connect_local(port: i64) -> i64 {
+    const fd = syscall(41, 2, 1, 0)
+    when fd < 0 { return -1 }
+
+    const addr = syscall(9, 0, 64, 3, 34, -1, 0)
+    defer syscall(11, addr, 64)
+    poke8(addr + 0, 2)
+    poke8(addr + 1, 0)
+    poke8(addr + 2, (port >> 8) & 255)
+    poke8(addr + 3, port & 255)
+    // 127.0.0.1
+    poke8(addr + 4, 127)
+    poke8(addr + 5, 0)
+    poke8(addr + 6, 0)
+    poke8(addr + 7, 1)
+
+    when syscall(42, fd, addr, 16) < 0 {
+        syscall(3, fd)
+        return -2
+    }
+    return fd
+}
+
+fn tcp_send(fd: i64, msg: string) -> i64 {
+    return syscall(1, fd, msg, len(msg))
+}
+
+fn tcp_recv(fd: i64) -> string {
+    const buf = syscall(9, 0, 4096, 3, 34, -1, 0)
+    const nr = syscall(0, fd, buf, 4095)
+    when nr > 0 {
+        poke8(buf + nr, 0)
+    } else {
+        poke8(buf, 0)
+    }
+    return buf
+}
+
+fn http_respond(fd: i64, body: string) -> i64 {
+    const resp = "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\n\r\n" + body
+    return tcp_send(fd, resp)
+}
+
+fn http_html(fd: i64, html: string) -> i64 {
+    const resp = "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nConnection: close\r\n\r\n" + html
+    return tcp_send(fd, resp)
+}

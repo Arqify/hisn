@@ -1,0 +1,37 @@
+// =============================================================================
+// Hisn Standard Library: std/mem.hisn — Zero-Dependency Manual Memory & Arena
+// =============================================================================
+
+fn alloc(size: i64) {
+    return syscall(9, 0, size, 3, 34, -1, 0)
+}
+
+fn free(ptr: i64, size: i64) {
+    return syscall(11, ptr, size)
+}
+
+model Arena(base, cap, used = 0) {
+    fn alloc_bytes(size) {
+        const aligned = (size + 7) & ~7
+        when used + aligned > cap {
+            return 0
+        }
+        const ptr = base + used
+        used += aligned
+        return ptr
+    }
+
+    fn reset() {
+        used = 0
+        return 0
+    }
+
+    fn destroy() {
+        return syscall(11, base, cap)
+    }
+}
+
+fn arena_new(cap: i64) -> Arena {
+    const mem = alloc(cap)
+    return Arena(mem, cap, 0)
+}

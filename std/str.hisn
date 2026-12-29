@@ -1,0 +1,77 @@
+// =============================================================================
+// Hisn Standard Library: std/str.hisn — Zero-Dependency String Utilities
+// =============================================================================
+
+fn str_to_i64(s: string) -> i64 {
+    const n = len(s)
+    @state i = 0
+    @state neg = false
+    when n > 0 && s[0] == 45 {
+        neg = true
+        i = 1
+    }
+    @state val = 0
+    while i < n {
+        const c = s[i]
+        when c >= 48 && c <= 57 {
+            val = val * 10 + (c - 48)
+        } else {
+            break
+        }
+        i += 1
+    }
+    when neg {
+        return -val
+    }
+    return val
+}
+
+fn i64_to_str(num: i64) -> string {
+    const buf = syscall(9, 0, 64, 3, 34, -1, 0)
+    when num == 0 {
+        poke8(buf, 48)
+        poke8(buf + 1, 0)
+        return buf
+    }
+    @state v = num
+    @state neg = false
+    when v < 0 {
+        neg = true
+        v = -v
+    }
+    const tmp = syscall(9, 0, 64, 3, 34, -1, 0)
+    defer syscall(11, tmp, 64)
+    @state dcnt = 0
+    while v > 0 {
+        const digit = v % 10
+        poke8(tmp + dcnt, digit + 48)
+        dcnt += 1
+        v = v / 10
+    }
+    @state out_i = 0
+    when neg {
+        poke8(buf, 45)
+        out_i = 1
+    }
+    @state k = dcnt - 1
+    while k >= 0 {
+        poke8(buf + out_i, peek8(tmp + k))
+        out_i += 1
+        k -= 1
+    }
+    poke8(buf + out_i, 0)
+    return buf
+}
+
+fn starts_with(s: string, prefix: string) -> bool {
+    const plen = len(prefix)
+    when len(s) < plen {
+        return false
+    }
+    for i in 0..plen {
+        when s[i] != prefix[i] {
+            return false
+        }
+    }
+    return true
+}

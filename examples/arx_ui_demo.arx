@@ -1,0 +1,31 @@
+// ARX Declarative UI Example
+// Run: hisnc run examples/arx_ui_demo.arx
+
+model Metric(label: string, value) {
+    fn render() -> string {
+        return <box style="padding:12px;border-radius:8px;background:#1e293b">
+            <text style="color:#94a3b8">{label}</text>
+            <text style="font-size:24px;font-weight:bold;color:#38bdf8">{value}</text>
+        </box>
+    }
+}
+
+@state app_name = "Hisn / ARX"
+@state version = 1
+const m1 = Metric("Status", 200)
+const m2 = Metric("Binary KB", 4)
+
+const page = <interface title="Hisn ARX Dashboard">
+    <box style="font-family:sans-serif;padding:32px;background:#0f172a;color:#f8fafc">
+        <h1>{app_name} v{version}</h1>
+        <text>Native x86-64 declarative UI rendered directly in memory.</text>
+        <box style="display:flex;gap:16px">
+            {m1.render()}
+            {m2.render()}
+        </box>
+        <button style="margin-top:16px;padding:10px 20px;background:#f59e0b;border:none;border-radius:6px">Launch</button>
+    </box>
+</interface>
+
+std(page)
+return 0

@@ -1,0 +1,23 @@
+// Modular ARX UI App using packages/arx-ui/ui.hisn
+import "packages/arx-ui/ui.hisn"
+
+@state app = "Hisn / ARX Modular UI"
+const c1 = ui_card("Architecture", "Modular Open-Core")
+const c2 = ui_card("Runtime RAM", "392 KB")
+const badge = ui_badge("v0.1 Native")
+const btn = ui_button("Get Started")
+
+const page = <interface title="Hisn Modular UI">
+    <box style="font-family:sans-serif;padding:32px;background:#0f172a;color:#f8fafc">
+        <h1>{app}</h1>
+        {badge}
+        <box style="display:flex;gap:16px;margin-top:16px">
+            {c1}
+            {c2}
+        </box>
+        {btn}
+    </box>
+</interface>
+
+std(page)
+return 0

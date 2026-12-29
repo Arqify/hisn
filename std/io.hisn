@@ -1,0 +1,42 @@
+// =============================================================================
+// Hisn Standard Library: std/io.hisn — Zero-Dependency Native File I/O
+// =============================================================================
+
+fn file_exists(path: string) -> bool {
+    const fd = syscall(2, path, 0, 0)
+    when fd < 0 {
+        return false
+    }
+    syscall(3, fd)
+    return true
+}
+
+fn write_file(path: string, content: string) -> i64 {
+    // O_WRONLY | O_CREAT | O_TRUNC = 577, mode = 0644 (420)
+    const fd = syscall(2, path, 577, 420)
+    when fd < 0 {
+        return -1
+    }
+    defer syscall(3, fd)
+    const n = len(content)
+    return syscall(1, fd, content, n)
+}
+
+fn read_file(path: string) -> string {
+    const fd = syscall(2, path, 0, 0)
+    when fd < 0 {
+        return ""
+    }
+    defer syscall(3, fd)
+    const buf = syscall(9, 0, 262144, 3, 34, -1, 0)
+    @state total = 0
+    while true {
+        const nr = syscall(0, fd, buf + total, 65536)
+        when nr <= 0 {
+            break
+        }
+        total += nr
+    }
+    poke8(buf + total, 0)
+    return buf
+}
